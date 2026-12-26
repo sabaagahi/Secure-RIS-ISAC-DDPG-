@@ -205,7 +205,7 @@ class Environment:
         beta_t = torch.tensor(beta, dtype=torch.float32, device=device)
         beta_t = torch.clamp(beta_t, 0, self.beta_max)  # محدود به βmax
         Theta = beta_t*torch.diag(torch.exp(1j * phi_t))
-        return Theta
+        return Thet
 
     def angle(self, matrix):
 
