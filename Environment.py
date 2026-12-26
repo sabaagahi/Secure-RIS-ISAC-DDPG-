@@ -455,49 +455,9 @@ class Environment:
             print(f"⚠️ Warning: action length {len(action)} < expected {total_expected}")
             action = np.pad(action, (0, total_expected - len(action)), 'constant')
         start = 0
+        .....
+        ....
 
-        # ========== جهت‌ها: بردار مختلط برای هر جریان، نرمالایز به طول ۱ ==========
-        d = action[start:start + n_dir].reshape(S, 2, self.Nb)
-        start += n_dir
-        W = (d[:, 0, :] + 1j * d[:, 1, :]).T                          # (Nb, S)
-        W_hat = W / (np.linalg.norm(W, axis=0, keepdims=True) + 1e-12)
-
-        # ========== تقسیم توان بین جریان‌ها: softmax + کف توان ==========
-        logits = action[start:start + S] * 3.0
-        start += S
-        z = np.exp(logits - np.max(logits))
-        frac = (1 - S * self.p_floor) * z / z.sum() + self.p_floor    # sum(frac) = 1
-
-        # ========== توان کل BS ==========
-        rho = self.rho_min + (1 - self.rho_min) * (action[start] + 1) / 2
-        start += 1
-        P_bs = rho * self.rho_max * self.Pmax
-        p = P_bs * frac                                               # (S,)
-
-        # ========== بیم نهایی: ||X[:,i]||^2 = p_i ==========
-        X = W_hat * np.sqrt(p)[None, :]                               # (Nb, S)
-
-        xTilde_c = X[:, 0:self.K]
-        xTilde_t = X[:, self.K:self.K + self.Q]
-        xTilde_AN = X[:, self.K + self.Q:self.K + self.Q + 1]
-        xTilde_los = X[:, self.K + self.Q + 1:self.K + self.Q + 2]
-
-        xTilde = X                                                    # ترتیب: c, t, AN, los
-
-        #_____________beta______________________
-        beta = np.full(self.Ns, self.beta_max, dtype=float)
-        if len(beta) != self.Ns:
-            print(f"❌ beta length mismatch: {len(beta)} != {self.Ns}")
-            beta = np.ones(self.Ns)
-
-        # ========== IRS Phase Shifts ==========
-        # [-1,1] → [0, 2π]
-        phi = (action[start:start + self.Ns] + 1) * np.pi
-        phi = np.nan_to_num(phi.flatten())
-
-        if len(phi) != self.Ns:
-            print(f"❌ phi length mismatch: {len(phi)} != {self.Ns}")
-            phi = np.zeros(self.Ns)
 
         return xTilde, xTilde_c, xTilde_t,xTilde_AN,xTilde_los, phi,beta
 
@@ -545,4 +505,3 @@ class Environment:
         reward += reward1 - sinr_penalty - power_penalty + r_dir - leak_penalty
         return next_state, reward, done, check_xTilde, com_xTilde, check_sinrR, check_sinrC, obj ,check_beam ,beampattern,beampattern_los
 
-        return next_state, reward, done, check_xTilde, com_xTilde, check_sinrR, check_sinrC, obj ,check_beam ,beampattern,beampattern_los
